@@ -57,3 +57,28 @@ ol{padding-left:20px;margin:6px 0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2d38;border:1px solid #444;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.transport{gap:10px;margin-bottom:10px}
+button.ico{min-width:44px;padding:0 10px;font-size:18px}
+button.ico.sm{font-size:16px;min-width:40px;padding:0 8px}
+button.playbtn{min-width:64px;min-height:52px;border-radius:26px;font-size:22px;box-shadow:0 0 0 0 rgba(255,59,71,.5);transition:box-shadow .08s}
+button.playbtn.beat{box-shadow:0 0 0 6px rgba(255,59,71,.25)}
+.clock{min-width:118px;line-height:1.15}
+.clock .time{font:600 26px Teko,Barlow,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.lights{display:flex;gap:6px;align-items:center}
+.lights i{width:14px;height:14px;border-radius:50%;background:#2a2d38;border:1px solid #3a3e4c;transition:background .05s,box-shadow .05s}
+.lights i.on{background:var(--blue);box-shadow:0 0 10px var(--blue)}
+.lights i.on.acc{background:var(--red);box-shadow:0 0 12px var(--red)}
+.mix{display:flex;align-items:center;gap:6px}
+.mix button.off{opacity:.45}
+.vol{display:flex;align-items:center;gap:6px;margin:0;font-size:13px}
+.vol input{width:96px;min-height:28px}
+.vol b{min-width:24px;font-weight:500;color:var(--mut);font-variant-numeric:tabular-nums}
+#cvol{accent-color:var(--blue)}
+.seek{position:relative}
+#seekCv{height:46px;cursor:pointer}
+.seek.drag #seekCv{cursor:grabbing}
+.seekTip{position:absolute;top:-30px;transform:translateX(-50%);background:#2a2d38;border:1px solid #444;border-radius:6px;padding:1px 8px;font-size:13px;white-space:nowrap;pointer-events:none}
+#rate{width:auto}
+.cands button{flex:1 1 30%;padding:0 8px;font-size:15px}
+.cands button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.cands small{opacity:.75;margin-left:4px}

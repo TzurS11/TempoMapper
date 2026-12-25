@@ -7,6 +7,7 @@ A browser tool for Beat Saber mapping in ChroMapper. Drop in a song and it:
 - lists every BPM change as *grid beat → BPM*
 - pads or trims the start so the first beat lands on the beat you choose (or adds an exact amount of silence)
 - plays the song with clicks on the exported grid so you can check it by ear
+- has a player with separate song and metronome volumes, a scrub bar with audible scrubbing, bar/beat lights, 0.5×–1.25× speed, looping the visible part, and keyboard shortcuts (Space, ←/→ beat, Shift+←/→ bar, ↑/↓ volume, M, C, L)
 - exports the padded song as **OGG Vorbis** (quality 5/7/9), encoded locally with libvorbis compiled to WebAssembly
 - exports a zip containing the padded WAV, v3 `bpmEvents` JSON, v4 `AudioData` JSON and a text list
 
@@ -48,9 +49,11 @@ python -m http.server
 ## How it works
 
 1. **Onsets.** A spectral-flux envelope on 48 log-spaced bands (22.05 kHz, 5.8 ms hop).
-2. **Local tempo.** Windowed autocorrelation (8 s windows, 1 s hop), followed by a Viterbi path that allows gradual drift and occasional jumps.
-3. **Beats.** Dynamic-programming beat tracking (Ellis-style) with a time-varying beat period. Beat times are corrected for the analysis window's latency.
-4. **Tempo map.** Beats are grouped into constant-BPM segments that stay within the tolerance. Each segment ends exactly on a detected beat, so rounding errors never accumulate.
+2. **Tempo candidates.** A tempogram (autocorrelation in 8 s windows, 0.5% tempo steps, normalised by energy) is summed over the song. Its peaks, weighted towards typical mapping tempos, give a ranked candidate list (like ArrowVortex). Click one to re-track at that tempo.
+3. **Steady or not?** The onsets (with the kick band weighted in) are folded at candidate periods around the top tempo, finely and preferring whole BPMs; the sharpest fold gives the BPM and the phase, as in ArrowVortex. Each 8 s section is then checked against that grid. The song counts as steady unless neighbouring sections consistently prefer another tempo or drift off the grid. Steady songs get that single grid with no changes. The Tempo setting can force either way.
+4. **Tempo over time** (songs that aren't steady). A Viterbi path through the tempogram stays within ±40% of the chosen tempo. Small drift is cheap, while a jump has to be backed by several seconds of evidence, so a steady song stays steady.
+5. **Beats.** Dynamic-programming beat tracking (Ellis-style) with that time-varying period, corrected for analysis latency. The kick drum (onsets below ~130 Hz) decides on-beat vs off-beat for each continuous run of beats.
+6. **Tempo map.** Beats with no rhythm around them (breakdowns) or irregular spacing (tracker slips) are not trusted. The trusted beats are split into sections, each fitted by least squares while keeping the grid continuous and within the tolerance; up to 3% of beats may be stray. Whole and half BPMs are preferred when they fit, and neighbouring sections merge when one BPM fits both.
 
 ## Using the output in ChroMapper
 

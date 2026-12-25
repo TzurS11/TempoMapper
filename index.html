@@ -42,18 +42,37 @@
           <div class="stat"><div class="big red" id="sBase">–</div><span>Base BPM (song BPM)</span></div>
           <div class="stat"><div class="big blue" id="sChanges">–</div><span>BPM changes</span></div>
           <div class="stat"><div class="big" id="sPad">–</div><span id="sPadL">Silence added</span></div>
-          <div class="stat"><div class="big" id="sErr">–</div><span>Worst grid error</span></div>
+          <div class="stat"><div class="big" id="sErr">–</div><span>Grid error (95% of beats)</span></div>
         </div>
         <div class="panel">
-          <div class="row" style="margin-bottom:10px">
-            <button id="play" class="red">Play</button>
-            <label class="chk"><input type="checkbox" id="clicks" checked> Grid clicks</label>
-            <span class="mut" id="pos">0:00.000</span>
-            <span class="sp"></span>
-            <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit</button>
+          <div class="player">
+            <div class="row transport">
+              <button id="back" class="ico" aria-label="Back one bar" title="Back one bar (Shift+←)">⏮</button>
+              <button id="play" class="red playbtn" aria-label="Play" title="Play / pause (Space)">▶</button>
+              <button id="fwd" class="ico" aria-label="Forward one bar" title="Forward one bar (Shift+→)">⏭</button>
+              <div class="clock"><div id="pos" class="time">0:00.000</div><div id="posB" class="mut">bar 1 · beat 1</div></div>
+              <div class="lights" id="lights" aria-hidden="true"></div>
+              <span class="sp"></span>
+              <div class="mix">
+                <button id="mute" class="ico sm" aria-label="Mute song" title="Mute song (M)">🔊</button>
+                <label class="vol"><span>Song</span><input type="range" id="vol" min="0" max="100" value="80" aria-label="Song volume"><b id="volV">80</b></label>
+              </div>
+              <div class="mix">
+                <button id="clickTog" class="ico sm on" aria-label="Metronome on" title="Metronome clicks on/off (C)">🥁</button>
+                <label class="vol"><span>Clicks</span><input type="range" id="cvol" min="0" max="100" value="60" aria-label="Metronome volume"><b id="cvolV">60</b></label>
+              </div>
+              <input type="checkbox" id="clicks" checked class="hidden">
+            </div>
+            <div id="seek" class="seek" title="Drag to scrub"><canvas id="seekCv"></canvas><div id="seekTip" class="seekTip hidden"></div></div>
+            <div class="row" style="margin:8px 0 10px">
+              <select id="rate" aria-label="Playback speed" title="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
+              <label class="chk"><input type="checkbox" id="loop"> Loop view</label>
+              <span class="sp"></span>
+              <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit</button>
+            </div>
           </div>
           <canvas id="wave"></canvas>
-          <p class="mut" style="margin:6px 0 0">Blue lines: the map grid (thick = bar). Red flags: BPM changes. White ticks at the bottom: detected beats. Click to seek, drag to pan, scroll to zoom. Clicks play the exported grid, so if they sit on the drums, the map is right.</p>
+          <p class="mut" style="margin:6px 0 0">Blue lines: the map grid (thick = bar). Red flags: BPM changes. White ticks at the bottom: detected beats. Click to seek, drag to pan (or grab the green playhead to scrub), scroll to zoom. Keys: Space play, ←/→ one beat, Shift+←/→ one bar, ↑/↓ volume, M mute, C clicks, L loop. Clicks play the exported grid, so if they sit on the drums, the map is right.</p>
           <canvas id="tempo"></canvas>
           <p class="mut" style="margin:6px 0 0">Tempo over time: dots are each beat's own BPM, the line is what goes in the map. Click to jump there.</p>
         </div>
@@ -68,6 +87,9 @@
           <div id="wSil" class="hidden"><label for="sil">Silence to add (ms, minus trims)</label><input id="sil" type="number" step="1" value="1000"></div>
           <div class="mut" id="startHelp" style="align-self:end">Beat 0 is the very start, so 1 is the second beat, 2 the third.</div>
           <div class="full" id="wTrim"><label class="chk"><input type="checkbox" id="trim"> Trim the start even if it is not silent (silent intros are always trimmed)</label></div>
+          <div class="full"><label for="tmode">Tempo</label>
+            <select id="tmode"><option value="auto">Auto: one steady BPM if the song is steady</option><option value="steady">Force one steady BPM</option><option value="changes">Track tempo changes</option></select>
+            <div class="mut" id="tinfo" style="margin-top:4px"></div></div>
           <div class="full"><label for="mode">BPM changes</label>
             <select id="mode">
               <option value="auto">Only where needed (within tolerance)</option>
@@ -77,6 +99,7 @@
           <div><label for="tol">Tolerance (ms)</label><input id="tol" type="number" min="1" max="60" step="1" value="12"></div>
           <div><label for="prec">BPM decimals</label>
             <select id="prec"><option value="1">0 (whole)</option><option value="0.1">1</option><option value="0.01" selected>2</option><option value="0.001">3</option></select></div>
+          <div class="full"><label class="chk"><input type="checkbox" id="whole" checked> Prefer whole BPMs (180 instead of 179.98) when they fit</label></div>
           <div><label for="bpb">Beats per bar</label><input id="bpb" type="number" min="1" max="16" step="1" value="4"></div>
           <div><label for="base">Base BPM</label><input id="base" type="number" step="any" placeholder="auto"></div>
           <div><label for="nudge">Nudge beats (ms)</label><input id="nudge" type="number" step="1" value="0"></div>
@@ -85,6 +108,8 @@
             <div class="mut">Lower follows a drifting drummer more closely; higher resists stray hits.</div></div>
           <div class="full"><label>First beat</label>
             <div class="row"><button id="fPrev">◀ Earlier</button><button id="fNext">Later ▶</button><span class="mut" id="fInfo"></span></div></div>
+          <div class="full"><label>Detected tempos (pick one to re-track)</label>
+            <div class="row cands" id="cands"></div></div>
           <div class="full"><label>Tempo octave</label>
             <div class="row"><button id="half">÷2 Half</button><button id="dbl">×2 Double</button><button id="reset">Reset</button></div></div>
         </div>
