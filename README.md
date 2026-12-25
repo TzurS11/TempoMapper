@@ -10,7 +10,7 @@ A browser tool for Beat Saber mapping in ChroMapper. Drop in a song and it:
 - exports the padded song as **OGG Vorbis** (quality 5/7/9), encoded locally with libvorbis compiled to WebAssembly
 - exports a zip containing the padded WAV, v3 `bpmEvents` JSON, v4 `AudioData` JSON and a text list
 
-Everything runs locally in the browser. No audio is uploaded anywhere.
+Everything runs locally in the browser. No audio is uploaded anywhere. The page loads Google Tag Manager (container `GTM-M4C9PPF8`) for site analytics; that's set in the `<head>` of `index.html`.
 
 ## Files
 
