@@ -1,0 +1,59 @@
+:root{color-scheme:dark;--bg:#121318;--panel:#1c1e26;--line:#2c2f3a;--ink:#eceef4;--mut:#9aa0b2;--red:#ff3b47;--blue:#2f8cff;--ok:#7ee0a1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Teko,Barlow,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,5vw,52px)}
+h2{font-size:30px;margin-bottom:8px}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:linear-gradient(90deg,#2a0d12,#0d1a33);border-bottom:1px solid var(--line);padding-block:20px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header p{margin:2px 0 0;color:#c9cddb;max-width:62ch}
+button,.btn{font:600 16px Barlow,sans-serif;color:var(--ink);background:#2a2d38;border:1px solid #3a3e4c;border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover,.btn:hover{background:#343846}
+button:focus-visible,input:focus-visible,select:focus-visible,.btn:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+button.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+input,select{font:16px Barlow,sans-serif;color:var(--ink);background:#14151b;border:1px solid #3a3e4c;border-radius:8px;min-height:44px;padding:0 10px;width:100%}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--blue)}
+input[type=range]{padding:0;accent-color:var(--red)}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+#drop{border:2px dashed #454a5c;border-radius:16px;min-height:min(56vh,460px);display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 30% 40%,rgba(255,59,71,.16),transparent 55%),radial-gradient(circle at 70% 60%,rgba(47,140,255,.18),transparent 55%),var(--panel);transition:border-color .15s}
+#drop.over{border-color:var(--blue)}
+#drop .big{font-size:clamp(40px,7vw,72px)}
+#drop p{color:var(--mut);max-width:52ch;margin:8px auto 18px}
+.hidden{display:none!important}
+#prog{height:8px;background:#2a2d38;border-radius:4px;overflow:hidden;margin-top:14px;max-width:420px;margin-inline:auto}
+#prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--blue))}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}
+@media(max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+.stat .big{font-size:44px}
+.stat .big.red{color:var(--red)}.stat .big.blue{color:var(--blue)}
+.stat span{display:block;color:var(--mut);font-size:14px}
+canvas{display:block;width:100%;border-radius:8px;background:#0c0d11;touch-action:none}
+#wave{height:220px;cursor:crosshair}
+#tempo{height:170px;margin-top:12px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .sp{flex:1}
+.mut{color:var(--mut);font-size:14px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields .full{grid-column:1/-1}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--ink);font-size:16px;margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:500;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+td.b{color:var(--blue);font-weight:600}td.m{color:var(--red);font-weight:600}
+#tbl{max-height:460px;overflow:auto}
+pre{background:#0c0d11;border:1px solid var(--line);border-radius:8px;padding:12px;max-height:220px;overflow:auto;font-size:13px;margin:8px 0 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+ol{padding-left:20px;margin:6px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2d38;border:1px solid #444;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

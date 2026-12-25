@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tempo mapper</title>
+<meta name="claude:search" content="A tempo mapping tool for rhythm game charting: drop a song and it tracks every beat, finds the base BPM and all BPM changes, and pads the audio so the first beat lands on a chosen grid beat. Shows a waveform with beat and grid lines, a tempo curve, a metronome to check the grid, and exports BPM events as JSON for map editors along with the padded WAV. Dark editor style in red and blue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Tempo mapper</h1>
+  <p>Drop a song: it tracks every beat, finds the base BPM and every BPM change, and pads the audio so the first beat lands on beat 1.</p></div>
+  <label class="btn" style="display:inline-flex;align-items:center;margin:0;color:var(--ink);font-size:16px">Open song…<input id="file" type="file" accept="audio/*,.egg,.ogg,.mp3,.wav,.flac,.m4a" class="hidden"></label>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section id="drop">
+    <div>
+      <div class="big">Drop the original song here</div>
+      <p id="dropMsg">MP3, OGG/EGG, WAV, FLAC or M4A. Use the untouched original, not an already-offset file. Nothing is uploaded: analysis runs in your browser.</p>
+      <label class="btn" style="display:inline-flex;align-items:center;margin:0;color:var(--ink);font-size:16px">Choose file<input id="file2" type="file" accept="audio/*,.egg,.ogg,.mp3,.wav,.flac,.m4a" class="hidden"></label>
+      <div id="progWrap" class="hidden"><div id="prog"><i></i></div><p id="progTxt" class="mut" style="margin-top:6px"></p></div>
+    </div>
+  </section>
+
+  <section id="app" class="hidden">
+    <div class="grid">
+      <div>
+        <div class="stats">
+          <div class="stat"><div class="big red" id="sBase">–</div><span>Base BPM (song BPM)</span></div>
+          <div class="stat"><div class="big blue" id="sChanges">–</div><span>BPM changes</span></div>
+          <div class="stat"><div class="big" id="sPad">–</div><span id="sPadL">Silence added</span></div>
+          <div class="stat"><div class="big" id="sErr">–</div><span>Worst grid error</span></div>
+        </div>
+        <div class="panel">
+          <div class="row" style="margin-bottom:10px">
+            <button id="play" class="red">Play</button>
+            <label class="chk"><input type="checkbox" id="clicks" checked> Grid clicks</label>
+            <span class="mut" id="pos">0:00.000</span>
+            <span class="sp"></span>
+            <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit">Fit</button>
+          </div>
+          <canvas id="wave"></canvas>
+          <p class="mut" style="margin:6px 0 0">Blue lines: the map grid (thick = bar). Red flags: BPM changes. White ticks at the bottom: detected beats. Click to seek, drag to pan, scroll to zoom. Clicks play the exported grid, so if they sit on the drums, the map is right.</p>
+          <canvas id="tempo"></canvas>
+          <p class="mut" style="margin:6px 0 0">Tempo over time: dots are each beat's own BPM, the line is what goes in the map. Click to jump there.</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Settings</h2>
+        <div class="fields">
+          <div class="full"><label for="start">Song start</label>
+            <select id="start"><option value="beat">Put the first beat on a beat number</option><option value="sil">Add an exact amount of silence</option></select></div>
+          <div id="wTarget"><label for="target">First beat on beat</label><input id="target" type="number" min="0" max="256" step="1" value="1"></div>
+          <div id="wSil" class="hidden"><label for="sil">Silence to add (ms, minus trims)</label><input id="sil" type="number" step="1" value="1000"></div>
+          <div class="mut" id="startHelp" style="align-self:end">Beat 0 is the very start, so 1 is the second beat, 2 the third.</div>
+          <div class="full" id="wTrim"><label class="chk"><input type="checkbox" id="trim"> Trim the start even if it is not silent (silent intros are always trimmed)</label></div>
+          <div class="full"><label for="mode">BPM changes</label>
+            <select id="mode">
+              <option value="auto">Only where needed (within tolerance)</option>
+              <option value="bar">Every bar</option>
+              <option value="beat">Every beat (exact)</option>
+            </select></div>
+          <div><label for="tol">Tolerance (ms)</label><input id="tol" type="number" min="1" max="60" step="1" value="12"></div>
+          <div><label for="prec">BPM decimals</label>
+            <select id="prec"><option value="1">0 (whole)</option><option value="0.1">1</option><option value="0.01" selected>2</option><option value="0.001">3</option></select></div>
+          <div><label for="bpb">Beats per bar</label><input id="bpb" type="number" min="1" max="16" step="1" value="4"></div>
+          <div><label for="base">Base BPM</label><input id="base" type="number" step="any" placeholder="auto"></div>
+          <div><label for="nudge">Nudge beats (ms)</label><input id="nudge" type="number" step="1" value="0"></div>
+          <div class="full"><label for="stiff">Tempo stiffness: <span id="stiffV">400</span></label>
+            <input id="stiff" type="range" min="40" max="1500" step="10" value="400">
+            <div class="mut">Lower follows a drifting drummer more closely; higher resists stray hits.</div></div>
+          <div class="full"><label>First beat</label>
+            <div class="row"><button id="fPrev">◀ Earlier</button><button id="fNext">Later ▶</button><span class="mut" id="fInfo"></span></div></div>
+          <div class="full"><label>Tempo octave</label>
+            <div class="row"><button id="half">÷2 Half</button><button id="dbl">×2 Double</button><button id="reset">Reset</button></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:20px">
+      <div class="panel">
+        <div class="row"><h2 class="sp">BPM changes</h2><button id="copyList">Copy list</button></div>
+        <p class="mut" style="margin:0 0 8px">Beat is the grid beat ChroMapper shows at the cursor (with the padded song loaded). Put the cursor there, add a BPM change and enter the BPM.</p>
+        <div id="tbl" class="scroll"><table><thead><tr><th>#</th><th>Beat</th><th>Time (s)</th><th>BPM</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+      <div class="panel">
+        <h2>Export</h2>
+        <button id="dlZip" class="blue" style="width:100%">Download padded song + tempo map (.zip)</button>
+        <div class="row" style="margin-top:10px"><button id="dlOgg" class="red" style="flex:1">Export padded song as OGG</button><select id="oggQ" aria-label="OGG quality" style="width:auto;flex:none"><option value="5">Good (~160 kbps)</option><option value="7" selected>High (~224 kbps)</option><option value="9">Max (~320 kbps)</option></select></div>
+        <p class="mut" id="dlNote" style="margin:6px 0 12px">The OGG is Vorbis with the silence already added, ready for ChroMapper (rename to .egg if you like). Encoding runs on your computer. The zip holds the padded WAV, the v3 and v4 JSON and a text list.</p>
+        <div class="tabs" role="group" aria-label="JSON format">
+          <button id="tV3" aria-pressed="true">v3 bpmEvents</button><button id="tV4" aria-pressed="false">v4 AudioData</button><button id="tInfo" aria-pressed="false">Info</button>
+        </div>
+        <pre id="json"></pre>
+        <button id="copyJson" style="margin-top:8px;width:100%">Copy</button>
+        <ol class="mut" id="howto"></ol>
+      </div>
+    </div>
+  </section>
+</div></main>
+<div id="toast" role="status"></div>
+
+<script src="js/vendor/WasmMediaEncoder.min.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+<script type="module" src="js/restore.js"></script>
+</body>
+</html>
